@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#E59400")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  casiers Casier[]
+}
+
+model Casier {
+  id            String   @id @default(cuid())
+  profileId     String
+  name          String
+  category      String   @default("Bi\u00e8re")
+  quantity      Int
+  buyPrice      Int
+  sellPrice     Int
+  purchaseDate  DateTime
+  bottlesPerCase Int    @default(12)
+  initialStock  Int      @default(0)
+  notes         String?
+  batchId       String?
+  deliveryPrice Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile  Profile  @relation(fields: [profileId], references: [id])
+  sales    Sale[]
+  receipts Receipt[]
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  casierId    String
+  quantity    Int
+  unitPrice   Int
+  totalAmount Int
+  profit      Int
+  soldAt      DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  casier Casier @relation(fields: [casierId], references: [id], onDelete: Cascade)
+}
+
+model CatalogueItem {
+  id             String  @id @default(cuid())
+  name           String
+  category       String
+  bottlesPerCase Int     @default(12)
+  buyPrice       Int
+  sellPrice      Int?
+  isCustom       Boolean @default(false)
+  isDeleted      Boolean @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Loss {
+  id        String   @id @default(cuid())
+  casierId  String
+  quantity  Int
+  reason    String?
+  createdAt DateTime @default(now())
+
+  casier Casier @relation(fields: [casierId], references: [id], onDelete: Cascade)
+}
+
+model Receipt {
+  id        String   @id @default(cuid())
+  casierId  String?
+  fileName  String
+  fileData  String
+  mimeType  String
+  analyzed  Boolean  @default(false)
+  analysis  String?
+  createdAt DateTime @default(now())
+
+  casier Casier? @relation(fields: [casierId], references: [id], onDelete: SetNull)
+}
